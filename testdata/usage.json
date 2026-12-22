@@ -1,0 +1,67 @@
+{
+  "five_hour": {
+    "utilization": 42.0,
+    "utilization_precise": 41.7,
+    "resets_at": "2026-01-15T14:00:00+00:00",
+    "limit_dollars": null,
+    "used_dollars": null,
+    "remaining_dollars": null,
+    "locked_reason": null
+  },
+  "seven_day": {
+    "utilization": 28.0,
+    "utilization_precise": 28.2,
+    "resets_at": "2026-01-19T03:00:00+00:00",
+    "limit_dollars": null,
+    "used_dollars": null,
+    "remaining_dollars": null,
+    "locked_reason": null
+  },
+  "seven_day_opus": null,
+  "seven_day_sonnet": null,
+  "extra_usage": null,
+  "limits": [
+    {
+      "kind": "session",
+      "group": "session",
+      "percent": 42,
+      "severity": "normal",
+      "resets_at": "2026-01-15T14:00:00+00:00",
+      "scope": null,
+      "is_active": false,
+      "percent_precise": 41.7
+    },
+    {
+      "kind": "weekly_all",
+      "group": "weekly",
+      "percent": 28,
+      "severity": "normal",
+      "resets_at": "2026-01-19T03:00:00+00:00",
+      "scope": null,
+      "is_active": false,
+      "percent_precise": 28.2
+    },
+    {
+      "kind": "weekly_scoped",
+      "group": "weekly",
+      "percent": 61,
+      "severity": "normal",
+      "resets_at": "2026-01-19T03:00:00+00:00",
+      "scope": {
+        "model": {
+          "id": null,
+          "display_name": "Fable"
+        },
+        "surface": null
+      },
+      "is_active": true,
+      "percent_precise": 60.9,
+      "scope_key": "fable"
+    }
+  ],
+  "meter": {
+    "show_from": 70.0,
+    "warning": 75.0,
+    "critical": 90.0
+  }
+}

@@ -1,0 +1,27 @@
+version: '3'
+
+vars:
+  APP: "bin/Claude Usage Monitor.app"
+  EXE: claude-usage-monitor
+
+tasks:
+  build:
+    summary: Builds the app bundle in bin/
+    env:
+      CGO_ENABLED: '1'
+      CGO_CFLAGS: -mmacosx-version-min=13.0
+      CGO_LDFLAGS: -mmacosx-version-min=13.0
+      MACOSX_DEPLOYMENT_TARGET: '13.0'
+    cmds:
+      - rm -rf "{{.APP}}"
+      - mkdir -p "{{.APP}}/Contents/MacOS" "{{.APP}}/Contents/Resources"
+      - go build -tags production -trimpath -buildvcs=false -ldflags="-w -s" -o "{{.APP}}/Contents/MacOS/{{.EXE}}" .
+      - cp build/Info.plist "{{.APP}}/Contents/"
+      - cp build/icon.icns "{{.APP}}/Contents/Resources/"
+      - codesign --force --sign - "{{.APP}}"
+
+  test:
+    summary: Runs vet and the unit tests
+    cmds:
+      - go vet ./...
+      - go test ./...

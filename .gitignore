@@ -1,0 +1,16 @@
+# Build output
+/bin/
+/.task/
+/claude-usage-monitor
+node_modules/
+
+# Working notes
+/.team/
+
+# Real usage responses can hold account data. Only testdata/usage.json, which is
+# redacted, belongs in the repo.
+/testdata/*
+!/testdata/usage.json
+*.local.json
+
+.DS_Store

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Claude usage</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: rgb(0 0 0 / .85);
+    --muted: rgb(0 0 0 / .55);
+    --outline: rgb(0 0 0 / .35);
+    --fill: rgb(0 0 0 / .6);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: rgb(255 255 255 / .9);
+      --muted: rgb(255 255 255 / .55);
+      --outline: rgb(255 255 255 / .35);
+      --fill: rgb(255 255 255 / .6);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: transparent; overflow: hidden; }
+  body {
+    font: 13px/1.3 -apple-system, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    cursor: default;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  main { padding: 14px 16px; }
+  main, #rows { display: flex; flex-direction: column; gap: 14px; }
+  #rows:empty, #error:empty, #status:empty { display: none; }
+  .line { display: flex; justify-content: space-between; }
+  .small { font-size: 11px; color: var(--muted); }
+
+  .bar { position: relative; height: 10px; margin: 7px 0 6px; }
+  /* The mask cuts a gap around the time marker, so it stays visible on the fill. */
+  .track {
+    height: 100%;
+    border: 1px solid var(--outline);
+    border-radius: 5px;
+    overflow: hidden;
+    -webkit-mask: var(--gap);
+    mask: var(--gap);
+  }
+  .fill { height: 100%; background: var(--fill); }
+  .now {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: 1px;
+    background: var(--ink);
+  }
+</style>
+</head>
+<body>
+<main>
+  <div id="rows"></div>
+  <p id="error" role="alert"></p>
+  <p id="status" class="small"></p>
+</main>
+
+<script type="module">
+  import { Call, Events } from "/wails/runtime.js";
+
+  const $ = id => document.getElementById(id);
+  const el = (className, ...children) => {
+    const node = document.createElement("div");
+    node.className = className;
+    node.append(...children);
+    return node;
+  };
+
+  function bar({ label, used, time }) {
+    const fill = el("fill");
+    fill.style.width = `${used}%`;
+    const track = el("track", fill);
+    const node = el("bar", track);
+    node.setAttribute("role", "img");
+    node.setAttribute("aria-label", `${label}: ${used}% used`);
+    if (time >= 0) {
+      const at = `clamp(1px, ${time}%, calc(100% - 1px))`;
+      track.style.setProperty("--gap",
+        `linear-gradient(90deg, #000 calc(${at} - 3px), #0000 0 calc(${at} + 3px), #000 0)`);
+      const now = el("now");
+      now.style.left = at;
+      node.append(now);
+      node.ariaLabel += `, ${Math.round(time)}% of the time has passed`;
+    }
+    return node;
+  }
+
+  const row = data => el("row",
+    el("line", el("", data.label), el("", `${data.used}% used`)),
+    bar(data),
+    el("small", data.reset));
+
+  async function draw() {
+    const view = await Call.ByName("main.Popover.View");
+    $("rows").replaceChildren(...view.rows.map(row));
+    $("error").textContent = view.error;
+    $("status").textContent = view.status;
+    Call.ByName("main.Popover.Fit", Math.ceil(document.querySelector("main").getBoundingClientRect().height));
+  }
+
+  // The marker and countdown move without a request: draw() only asks the app.
+  Events.On("usage-changed", draw);
+  document.addEventListener("visibilitychange", () => document.hidden || draw());
+  setInterval(() => document.hidden || draw(), 10_000);
+  draw();
+</script>
+</body>
+</html>
