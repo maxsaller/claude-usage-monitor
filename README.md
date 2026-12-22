@@ -106,3 +106,7 @@ open --env USAGE_FIXTURE="$PWD/testdata/usage.json" "bin/Claude Usage Monitor.ap
 ```
 
 A file that doesn't exist shows the "no connection" state.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
